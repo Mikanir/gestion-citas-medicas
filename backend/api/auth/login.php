@@ -91,6 +91,7 @@ try {
     ]);
     
 } catch (Throwable $e) {
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Login error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

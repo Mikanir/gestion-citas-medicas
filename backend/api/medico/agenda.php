@@ -59,6 +59,7 @@ try {
     Response::success('Agenda obtenida exitosamente', $citas);
     
 } catch (PDOException $e) {
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Medico agenda error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

@@ -43,11 +43,6 @@ $routes = [
     'reportes/citas_canceladas' => 'api/reportes/citas_canceladas.php',
 ];
 
-// Debug: mostrar la ruta recibida
-error_log("Ruta recibida: " . $path);
-error_log("Método: " . $_SERVER['REQUEST_METHOD']);
-error_log("Rutas disponibles: " . implode(', ', array_keys($routes)));
-
 // Buscar la ruta
 if (array_key_exists($path, $routes)) {
     $file = __DIR__ . '/' . $routes[$path];

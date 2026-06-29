@@ -19,6 +19,11 @@ foreach ($requiredFields as $field) {
     }
 }
 
+// Validar longitud mínima de contraseña
+if (strlen($data['password']) < 8) {
+    Response::badRequest('La contraseña debe tener al menos 8 caracteres');
+}
+
 // Validar formato de DNI
 if (!preg_match('/^\d{8,20}$/', $data['dni'])) {
     Response::badRequest('El DNI debe contener solo números y tener entre 8 y 20 dígitos');
@@ -130,6 +135,7 @@ try {
     if ($db && $db->inTransaction()) {
         $db->rollBack();
     }
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Register error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

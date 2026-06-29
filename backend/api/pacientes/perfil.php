@@ -36,7 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Perfil obtenido exitosamente', $paciente);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Perfil GET error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -73,7 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Perfil actualizado exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Perfil PUT error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
 }
 ?>

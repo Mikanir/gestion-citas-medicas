@@ -58,7 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Usuarios obtenidos exitosamente', $usuarios);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin usuarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -75,6 +76,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     
     if (empty($data['usuario']) || empty($data['password'])) {
         Response::badRequest('Usuario y contraseña son requeridos');
+    }
+    
+    if (strlen($data['password']) < 8) {
+        Response::badRequest('La contraseña debe tener al menos 8 caracteres');
     }
     
     try {
@@ -149,7 +154,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
     } catch (PDOException $e) {
         $db->rollBack();
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin usuarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -203,7 +209,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
     } catch (PDOException $e) {
         $db->rollBack();
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin usuarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
@@ -223,7 +230,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Usuario desactivado exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin usuarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
 }
 ?>

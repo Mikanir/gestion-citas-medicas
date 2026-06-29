@@ -27,7 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Especialidades obtenidas exitosamente', $especialidades);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin especialidades error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -51,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::created('Especialidad registrada exitosamente', ['id' => $especialidadId]);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin especialidades error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -91,7 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Especialidad actualizada exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin especialidades error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
@@ -111,7 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Especialidad desactivada exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin especialidades error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
 }
 ?>
