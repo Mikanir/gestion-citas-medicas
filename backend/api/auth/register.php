@@ -127,9 +127,9 @@ try {
     ]);
     
 } catch (Throwable $e) {
-    if ($db && $db->inTransaction()) {
+    if (isset($db) && $db && $db->inTransaction()) {
         $db->rollBack();
     }
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    Response::error('Error en el registro: ' . $e->getMessage());
 }
 ?>

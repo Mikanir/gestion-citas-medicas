@@ -26,7 +26,7 @@ try {
     
     Response::success('Establecimientos obtenidos exitosamente', $establecimientos);
     
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>

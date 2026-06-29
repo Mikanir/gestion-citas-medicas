@@ -77,7 +77,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         });
       }
     } catch (e) {
-      _showError(e.toString());
+      _showError(ApiService.cleanErrorMessage(e));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -99,7 +99,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         });
       }
     } catch (e) {
-      _showError(e.toString());
+      _showError(ApiService.cleanErrorMessage(e));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -121,7 +121,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         });
       }
     } catch (e) {
-      _showError(e.toString());
+      _showError(ApiService.cleanErrorMessage(e));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -152,7 +152,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         });
       }
     } catch (e) {
-      _showError(e.toString());
+      _showError(ApiService.cleanErrorMessage(e));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -205,7 +205,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         });
       }
     } catch (e) {
-      _showError(e.toString());
+      _showError(ApiService.cleanErrorMessage(e));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -236,7 +236,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         }
       }
     } catch (e) {
-      _showError(e.toString());
+      _showError(ApiService.cleanErrorMessage(e));
     } finally {
       setState(() => _isLoading = false);
     }

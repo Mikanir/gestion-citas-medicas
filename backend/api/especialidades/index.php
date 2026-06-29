@@ -26,7 +26,7 @@ try {
     
     Response::success('Especialidades obtenidas exitosamente', $especialidades);
     
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>

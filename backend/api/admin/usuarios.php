@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Usuarios obtenidos exitosamente', $usuarios);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -75,6 +75,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     
     if (empty($data['usuario']) || empty($data['password'])) {
         Response::badRequest('Usuario y contraseña son requeridos');
+    }
+    
+    // Validar campos específicos del rol ANTES de iniciar la transacción
+    if ($data['rol'] === 'medico') {
+        $requiredFields = ['dni', 'nombres', 'apellidos', 'cmp'];
+        foreach ($requiredFields as $field) {
+            if (empty($data[$field])) {
+                Response::badRequest("El campo $field es requerido para médicos");
+            }
+        }
+    } elseif ($data['rol'] === 'secretaria') {
+        $requiredFields = ['dni', 'nombres', 'apellidos', 'establecimiento_id'];
+        foreach ($requiredFields as $field) {
+            if (empty($data[$field])) {
+                Response::badRequest("El campo $field es requerido para secretarias");
+            }
+        }
     }
     
     try {
@@ -103,13 +120,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         // Insertar datos específicos según el rol
         if ($data['rol'] === 'medico') {
-            $requiredFields = ['dni', 'nombres', 'apellidos', 'cmp'];
-            foreach ($requiredFields as $field) {
-                if (empty($data[$field])) {
-                    Response::badRequest("El campo $field es requerido para médicos");
-                }
-            }
-            
             $query = "INSERT INTO medicos (usuario_id, dni, nombres, apellidos, cmp, telefono, email) 
                       VALUES (:usuario_id, :dni, :nombres, :apellidos, :cmp, :telefono, :email)";
             $stmt = $db->prepare($query);
@@ -123,13 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $stmt->execute();
             
         } elseif ($data['rol'] === 'secretaria') {
-            $requiredFields = ['dni', 'nombres', 'apellidos', 'establecimiento_id'];
-            foreach ($requiredFields as $field) {
-                if (empty($data[$field])) {
-                    Response::badRequest("El campo $field es requerido para secretarias");
-                }
-            }
-            
             $query = "INSERT INTO secretarias (usuario_id, dni, nombres, apellidos, telefono, email, establecimiento_id) 
                       VALUES (:usuario_id, :dni, :nombres, :apellidos, :telefono, :email, :establecimiento_id)";
             $stmt = $db->prepare($query);
@@ -147,8 +150,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::created('Usuario registrado exitosamente', ['id' => $usuarioId]);
         
-    } catch (PDOException $e) {
-        $db->rollBack();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -190,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $stmt = $db->prepare($query);
                 
                 foreach ($params as $key => $value) {
-                    $stmt->bindParam($key, $value);
+                    $stmt->bindValue($key, $value);
                 }
                 $stmt->bindParam(':id', $data['id']);
                 $stmt->execute();
@@ -201,8 +206,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Usuario actualizado exitosamente');
         
-    } catch (PDOException $e) {
-        $db->rollBack();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -222,7 +229,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Usuario desactivado exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
 }

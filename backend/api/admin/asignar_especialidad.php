@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         Response::success('Especialidad asignada exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         Response::success('Especialidad desasignada exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
 }

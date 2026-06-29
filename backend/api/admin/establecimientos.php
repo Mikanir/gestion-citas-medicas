@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Establecimientos obtenidos exitosamente', $establecimientos);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::created('Establecimiento registrado exitosamente', ['id' => $establecimientoId]);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $db->prepare($query);
         
         foreach ($params as $key => $value) {
-            $stmt->bindParam($key, $value);
+            $stmt->bindValue($key, $value);
         }
         $stmt->bindParam(':id', $data['id']);
         
@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Establecimiento actualizado exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Establecimiento desactivado exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
 }

@@ -9,14 +9,13 @@ require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET']);
 
-verifyRole(['medico']);
+$payload = verifyRole(['medico']);
+$userId = $payload['user_id'];
 
 $database = new Database();
 $db = $database->getConnection();
 
 try {
-    $payload = authenticate();
-    $userId = $payload['user_id'];
     
     $query = "SELECT m.dni, m.nombres, m.apellidos, m.cmp, m.telefono, m.email
               FROM medicos m
@@ -34,7 +33,7 @@ try {
     
     Response::success('Perfil obtenido exitosamente', $perfil);
     
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>

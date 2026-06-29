@@ -62,7 +62,14 @@ function validateMethod($allowedMethods) {
 
 // Función para obtener datos de la solicitud
 function getRequestData() {
-    $data = json_decode(file_get_contents('php://input'), true);
+    $raw = file_get_contents('php://input');
+    if ($raw === '' || $raw === false) {
+        return [];
+    }
+    $data = json_decode($raw, true);
+    if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
+        sendResponse(400, 'JSON inválido en el cuerpo de la solicitud: ' . json_last_error_msg());
+    }
     return $data ?? [];
 }
 

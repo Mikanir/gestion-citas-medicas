@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Perfil obtenido exitosamente', $paciente);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $db->prepare($query);
         
         foreach ($params as $key => $value) {
-            $stmt->bindParam(":$key", $value);
+            $stmt->bindValue(":$key", $value);
         }
         $stmt->bindParam(':usuario_id', $usuarioId);
         
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Perfil actualizado exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
 }
