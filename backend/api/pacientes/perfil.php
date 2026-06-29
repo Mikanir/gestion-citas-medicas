@@ -6,6 +6,8 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET', 'PUT']);
@@ -13,8 +15,7 @@ validateMethod(['GET', 'PUT']);
 $payload = verifyRole(['paciente']);
 $usuarioId = $payload['user_id'];
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // RF06: Consultar perfil del paciente
@@ -43,32 +44,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // RF05: Actualizar información personal (excepto datos de identidad)
     $data = getRequestData();
     
-    // Campos permitidos para actualizar (excluyendo datos de identidad)
-    $allowedFields = ['telefono', 'email', 'direccion'];
-    $updates = [];
-    $params = [];
-    
-    foreach ($allowedFields as $field) {
-        if (isset($data[$field])) {
-            $updates[] = "$field = :$field";
-            $params[$field] = $data[$field];
-        }
-    }
-    
-    if (empty($updates)) {
-        Response::badRequest('No se proporcionaron campos para actualizar');
-    }
-    
     try {
-        $query = "UPDATE pacientes SET " . implode(', ', $updates) . " WHERE usuario_id = :usuario_id";
-        $stmt = $db->prepare($query);
+        $updated = QueryBuilder::buildUpdate(
+            $db, 'pacientes', $data,
+            ['telefono', 'email', 'direccion'],
+            'usuario_id', $usuarioId
+        );
         
-        foreach ($params as $key => $value) {
-            $stmt->bindParam(":$key", $value);
+        if (!$updated) {
+            Response::badRequest('No se proporcionaron campos para actualizar');
         }
-        $stmt->bindParam(':usuario_id', $usuarioId);
-        
-        $stmt->execute();
         
         Response::success('Perfil actualizado exitosamente');
         

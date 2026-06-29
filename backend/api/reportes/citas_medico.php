@@ -5,14 +5,14 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET']);
 
 verifyRole(['secretaria', 'medico', 'admin']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 $fechaDesde = $_GET['fecha_desde'] ?? date('Y-m-01'); // Primer día del mes actual
 $fechaHasta = $_GET['fecha_hasta'] ?? date('Y-m-t'); // Último día del mes actual

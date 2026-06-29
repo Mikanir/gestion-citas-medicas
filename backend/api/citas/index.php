@@ -8,6 +8,9 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET', 'POST', 'PUT', 'DELETE']);
@@ -16,40 +19,22 @@ $payload = authenticate();
 $rol = $payload['rol'];
 $usuarioId = $payload['user_id'];
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
-// Obtener ID del paciente si el rol es paciente
+// Obtener ID de rol según el tipo de usuario
 $pacienteId = null;
-if ($rol === 'paciente') {
-    $query = "SELECT id FROM pacientes WHERE usuario_id = :usuario_id";
-    $stmt = $db->prepare($query);
-    $stmt->bindParam(':usuario_id', $usuarioId);
-    $stmt->execute();
-    $paciente = $stmt->fetch(PDO::FETCH_ASSOC);
-    $pacienteId = $paciente['id'] ?? null;
-}
-
-// Obtener ID del médico si el rol es médico
 $medicoId = null;
-if ($rol === 'medico') {
-    $query = "SELECT id FROM medicos WHERE usuario_id = :usuario_id";
-    $stmt = $db->prepare($query);
-    $stmt->bindParam(':usuario_id', $usuarioId);
-    $stmt->execute();
-    $medico = $stmt->fetch(PDO::FETCH_ASSOC);
-    $medicoId = $medico['id'] ?? null;
-}
-
-// Obtener ID del establecimiento de la secretaria
 $establecimientoIdSecretaria = null;
-if ($rol === 'secretaria') {
-    $query = "SELECT establecimiento_id FROM secretarias WHERE usuario_id = :usuario_id";
-    $stmt = $db->prepare($query);
-    $stmt->bindParam(':usuario_id', $usuarioId);
-    $stmt->execute();
-    $secretaria = $stmt->fetch(PDO::FETCH_ASSOC);
-    $establecimientoIdSecretaria = $secretaria['establecimiento_id'] ?? null;
+
+if ($rol === 'paciente') {
+    $result = QueryBuilder::getRoleId($db, 'pacientes', $usuarioId);
+    $pacienteId = $result['id'] ?? null;
+} elseif ($rol === 'medico') {
+    $result = QueryBuilder::getRoleId($db, 'medicos', $usuarioId);
+    $medicoId = $result['id'] ?? null;
+} elseif ($rol === 'secretaria') {
+    $result = QueryBuilder::getRoleId($db, 'secretarias', $usuarioId, 'establecimiento_id');
+    $establecimientoIdSecretaria = $result['establecimiento_id'] ?? null;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -122,12 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // RF11: Agendar cita médica
     $data = getRequestData();
     
-    $requiredFields = ['medico_id', 'establecimiento_id', 'especialidad_id', 'fecha', 'hora'];
-    foreach ($requiredFields as $field) {
-        if (empty($data[$field])) {
-            Response::badRequest("El campo $field es requerido");
-        }
-    }
+    Validator::requireFields($data, ['medico_id', 'establecimiento_id', 'especialidad_id', 'fecha', 'hora']);
     
     // Validar que la fecha sea futura
     $fechaCita = new DateTime($data['fecha']);

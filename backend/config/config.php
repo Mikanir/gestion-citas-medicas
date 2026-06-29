@@ -36,20 +36,10 @@ ini_set('display_errors', 0); // En producción, cambiar a 0
 ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/../logs/error.log');
 
-// Función para enviar respuesta JSON
+// Función para enviar respuesta JSON (delega a Response para evitar duplicación)
 function sendResponse($status, $message, $data = null) {
-    $response = [
-        'status' => $status,
-        'message' => $message
-    ];
-    
-    if ($data !== null) {
-        $response['data'] = $data;
-    }
-    
-    http_response_code($status);
-    echo json_encode($response, JSON_UNESCAPED_UNICODE);
-    exit;
+    require_once __DIR__ . '/../utils/Response.php';
+    Response::json($status, $message, $data);
 }
 
 // Función para validar método HTTP

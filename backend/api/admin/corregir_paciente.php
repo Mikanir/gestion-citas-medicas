@@ -5,6 +5,9 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['PUT']);
@@ -16,20 +19,14 @@ $adminId = $payload['user_id'];
 
 $data = getRequestData();
 
-$requiredFields = ['paciente_id', 'campo_corregido', 'valor_nuevo', 'justificacion'];
-foreach ($requiredFields as $field) {
-    if (empty($data[$field])) {
-        Response::badRequest("El campo $field es requerido");
-    }
-}
+Validator::requireFields($data, ['paciente_id', 'campo_corregido', 'valor_nuevo', 'justificacion']);
+Validator::validateInList(
+    $data['campo_corregido'],
+    ['dni', 'nombres', 'apellidos', 'fecha_nacimiento', 'sexo'],
+    'Campo a corregir no permitido'
+);
 
-$camposPermitidos = ['dni', 'nombres', 'apellidos', 'fecha_nacimiento', 'sexo'];
-if (!in_array($data['campo_corregido'], $camposPermitidos)) {
-    Response::badRequest('Campo a corregir no permitido');
-}
-
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 try {
     $db->beginTransaction();
@@ -49,9 +46,7 @@ try {
     
     // Validar el nuevo valor según el campo
     if ($data['campo_corregido'] === 'dni') {
-        if (!preg_match('/^\d{8,20}$/', $data['valor_nuevo'])) {
-            Response::badRequest('El DNI debe contener solo números y tener entre 8 y 20 dígitos');
-        }
+        Validator::validateDni($data['valor_nuevo']);
         
         // Verificar que el nuevo DNI no exista
         $query = "SELECT id FROM pacientes WHERE dni = :dni AND id != :paciente_id";
@@ -64,13 +59,9 @@ try {
             Response::badRequest('El nuevo DNI ya está registrado');
         }
     } elseif ($data['campo_corregido'] === 'sexo') {
-        if (!in_array($data['valor_nuevo'], ['M', 'F'])) {
-            Response::badRequest('El sexo debe ser M o F');
-        }
+        Validator::validateSexo($data['valor_nuevo']);
     } elseif ($data['campo_corregido'] === 'fecha_nacimiento') {
-        if (!strtotime($data['valor_nuevo'])) {
-            Response::badRequest('Formato de fecha de nacimiento inválido');
-        }
+        Validator::validateDate($data['valor_nuevo'], 'fecha de nacimiento');
     }
     
     // Actualizar el campo

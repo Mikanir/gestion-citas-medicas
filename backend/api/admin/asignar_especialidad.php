@@ -5,14 +5,15 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['POST', 'DELETE']);
 
 verifyRole(['admin']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Asignar especialidad a médico

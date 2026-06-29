@@ -6,14 +6,16 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET', 'POST', 'PUT', 'DELETE']);
 
 verifyRole(['admin']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $medicoId = $_GET['medico_id'] ?? null;
@@ -54,17 +56,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // RF35: Asignar horario a médico
     $data = getRequestData();
     
-    $requiredFields = ['medico_id', 'establecimiento_id', 'dia_semana', 'hora_inicio', 'hora_fin'];
-    foreach ($requiredFields as $field) {
-        if (empty($data[$field])) {
-            Response::badRequest("El campo $field es requerido");
-        }
-    }
-    
-    $diasValidos = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
-    if (!in_array($data['dia_semana'], $diasValidos)) {
-        Response::badRequest('Día de la semana inválido');
-    }
+    Validator::requireFields($data, ['medico_id', 'establecimiento_id', 'dia_semana', 'hora_inicio', 'hora_fin']);
+    Validator::validateInList(
+        $data['dia_semana'],
+        ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'],
+        'Día de la semana inválido'
+    );
     
     try {
         $query = "INSERT INTO horarios (medico_id, establecimiento_id, dia_semana, hora_inicio, hora_fin, duracion_cita, activo) 
@@ -95,30 +92,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     
     try {
-        $updates = [];
-        $params = [];
+        $updated = QueryBuilder::buildUpdate(
+            $db, 'horarios', $data,
+            ['dia_semana', 'hora_inicio', 'hora_fin', 'duracion_cita', 'activo'],
+            'id', $data['id']
+        );
         
-        $allowedFields = ['dia_semana', 'hora_inicio', 'hora_fin', 'duracion_cita', 'activo'];
-        foreach ($allowedFields as $field) {
-            if (isset($data[$field])) {
-                $updates[] = "$field = :$field";
-                $params[":$field"] = $data[$field];
-            }
-        }
-        
-        if (empty($updates)) {
+        if (!$updated) {
             Response::badRequest('No se proporcionaron campos para actualizar');
         }
-        
-        $query = "UPDATE horarios SET " . implode(', ', $updates) . " WHERE id = :id";
-        $stmt = $db->prepare($query);
-        
-        foreach ($params as $key => $value) {
-            $stmt->bindParam($key, $value);
-        }
-        $stmt->bindParam(':id', $data['id']);
-        
-        $stmt->execute();
         
         Response::success('Horario actualizado exitosamente');
         
@@ -134,12 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     
     try {
-        // Desactivar en lugar de eliminar
-        $query = "UPDATE horarios SET activo = 0 WHERE id = :id";
-        $stmt = $db->prepare($query);
-        $stmt->bindParam(':id', $horarioId);
-        $stmt->execute();
-        
+        QueryBuilder::softDelete($db, 'horarios', 'activo', 'id', $horarioId);
         Response::success('Horario desactivado exitosamente');
         
     } catch (PDOException $e) {
