@@ -26,6 +26,8 @@ frontend/.pub/
 backend/vendor/
 backend/.vscode/
 backend/.idea/
+backend/composer.phar
+backend/.phpunit.result.cache
 
 # Logs
 *.log
