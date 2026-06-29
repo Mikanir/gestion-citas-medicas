@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../models/user.dart';
-import '../auth/login_screen.dart';
+import '../../utils/ui_helpers.dart';
 
 class UsuariosScreen extends StatefulWidget {
   const UsuariosScreen({super.key});
@@ -39,9 +39,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        showErrorSnackBar(context, e);
       }
     } finally {
       setState(() => _isLoading = false);
@@ -49,39 +47,17 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
   }
 
   Future<void> _toggleActivo(int usuarioId, bool activo) async {
-    try {
-      final response = await ApiService.put('/admin/usuarios', {
-        'id': usuarioId,
-        'activo': activo ? 1 : 0,
-      });
-      
-      final data = ApiService.handleResponse(response);
-      
-      if (data['status'] == 200) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Estado actualizado')),
-          );
-          _loadUsuarios();
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
-      }
-    }
+    await toggleActiveStatus(
+      context: context,
+      endpoint: '/admin/usuarios',
+      id: usuarioId,
+      activo: activo,
+      onSuccess: _loadUsuarios,
+    );
   }
 
   Future<void> _logout() async {
-    await ApiService.logout();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    }
+    await performLogout(context);
   }
 
   @override

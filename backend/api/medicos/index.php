@@ -5,14 +5,14 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET']);
 
 verifyRole(['paciente', 'secretaria', 'medico', 'admin']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 $especialidadId = $_GET['especialidad_id'] ?? null;
 $establecimientoId = $_GET['establecimiento_id'] ?? null;

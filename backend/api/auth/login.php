@@ -6,18 +6,17 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['POST']);
 
 $data = getRequestData();
 
-if (empty($data['usuario']) || empty($data['password'])) {
-    Response::badRequest('Usuario y contraseña son requeridos');
-}
+Validator::requireFields($data, ['usuario', 'password']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 try {
     $query = "SELECT id, usuario, password, rol, activo FROM usuarios WHERE usuario = :usuario LIMIT 1";

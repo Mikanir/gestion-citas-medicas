@@ -6,6 +6,8 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET']);
@@ -13,16 +15,11 @@ validateMethod(['GET']);
 $payload = verifyRole(['medico']);
 $usuarioId = $payload['user_id'];
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 try {
     // Obtener ID del médico
-    $query = "SELECT id FROM medicos WHERE usuario_id = :usuario_id";
-    $stmt = $db->prepare($query);
-    $stmt->bindParam(':usuario_id', $usuarioId);
-    $stmt->execute();
-    $medico = $stmt->fetch(PDO::FETCH_ASSOC);
+    $medico = QueryBuilder::getRoleId($db, 'medicos', $usuarioId);
     
     if (!$medico) {
         Response::notFound('Médico no encontrado');

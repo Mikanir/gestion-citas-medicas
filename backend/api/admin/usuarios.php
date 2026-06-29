@@ -9,14 +9,16 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET', 'POST', 'PUT', 'DELETE']);
 
 verifyRole(['admin']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // Listar usuarios según el rol
@@ -69,9 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::badRequest('El campo rol es requerido');
     }
     
-    if (!in_array($data['rol'], ['medico', 'secretaria', 'admin'])) {
-        Response::badRequest('Rol inválido');
-    }
+    Validator::validateInList($data['rol'], ['medico', 'secretaria', 'admin'], 'Rol inválido');
     
     if (empty($data['usuario']) || empty($data['password'])) {
         Response::badRequest('Usuario y contraseña son requeridos');
@@ -80,35 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $db->beginTransaction();
         
-        // Verificar si el usuario ya existe
-        $query = "SELECT id FROM usuarios WHERE usuario = :usuario";
-        $stmt = $db->prepare($query);
-        $stmt->bindParam(':usuario', $data['usuario']);
-        $stmt->execute();
+        ensureUserNotExists($db, $data['usuario']);
         
-        if ($stmt->fetch()) {
-            Response::badRequest('El usuario ya existe');
-        }
-        
-        // Insertar usuario
-        $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
-        $query = "INSERT INTO usuarios (usuario, password, rol, activo) VALUES (:usuario, :password, :rol, 1)";
-        $stmt = $db->prepare($query);
-        $stmt->bindParam(':usuario', $data['usuario']);
-        $stmt->bindParam(':password', $hashedPassword);
-        $stmt->bindParam(':rol', $data['rol']);
-        $stmt->execute();
-        
-        $usuarioId = $db->lastInsertId();
+        $usuarioId = createUser($db, $data['usuario'], $data['password'], $data['rol']);
         
         // Insertar datos específicos según el rol
         if ($data['rol'] === 'medico') {
-            $requiredFields = ['dni', 'nombres', 'apellidos', 'cmp'];
-            foreach ($requiredFields as $field) {
-                if (empty($data[$field])) {
-                    Response::badRequest("El campo $field es requerido para médicos");
-                }
-            }
+            Validator::requireFields($data, ['dni', 'nombres', 'apellidos', 'cmp']);
             
             $query = "INSERT INTO medicos (usuario_id, dni, nombres, apellidos, cmp, telefono, email) 
                       VALUES (:usuario_id, :dni, :nombres, :apellidos, :cmp, :telefono, :email)";
@@ -123,12 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $stmt->execute();
             
         } elseif ($data['rol'] === 'secretaria') {
-            $requiredFields = ['dni', 'nombres', 'apellidos', 'establecimiento_id'];
-            foreach ($requiredFields as $field) {
-                if (empty($data[$field])) {
-                    Response::badRequest("El campo $field es requerido para secretarias");
-                }
-            }
+            Validator::requireFields($data, ['dni', 'nombres', 'apellidos', 'establecimiento_id']);
             
             $query = "INSERT INTO secretarias (usuario_id, dni, nombres, apellidos, telefono, email, establecimiento_id) 
                       VALUES (:usuario_id, :dni, :nombres, :apellidos, :telefono, :email, :establecimiento_id)";
@@ -174,27 +147,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         // RF26: Modificar información de médicos
         if (isset($data['rol']) && $data['rol'] === 'medico') {
-            $updates = [];
-            $params = [];
-            
-            $allowedFields = ['nombres', 'apellidos', 'telefono', 'email'];
-            foreach ($allowedFields as $field) {
-                if (isset($data[$field])) {
-                    $updates[] = "$field = :$field";
-                    $params[":$field"] = $data[$field];
-                }
-            }
-            
-            if (!empty($updates)) {
-                $query = "UPDATE medicos SET " . implode(', ', $updates) . " WHERE usuario_id = :id";
-                $stmt = $db->prepare($query);
-                
-                foreach ($params as $key => $value) {
-                    $stmt->bindParam($key, $value);
-                }
-                $stmt->bindParam(':id', $data['id']);
-                $stmt->execute();
-            }
+            QueryBuilder::buildUpdate(
+                $db, 'medicos', $data,
+                ['nombres', 'apellidos', 'telefono', 'email'],
+                'usuario_id', $data['id']
+            );
         }
         
         $db->commit();
@@ -215,11 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     
     try {
-        $query = "UPDATE usuarios SET activo = 0 WHERE id = :id";
-        $stmt = $db->prepare($query);
-        $stmt->bindParam(':id', $usuarioId);
-        $stmt->execute();
-        
+        QueryBuilder::softDelete($db, 'usuarios', 'activo', 'id', $usuarioId);
         Response::success('Usuario desactivado exitosamente');
         
     } catch (PDOException $e) {

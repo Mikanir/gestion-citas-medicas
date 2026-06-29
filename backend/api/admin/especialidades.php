@@ -6,14 +6,16 @@
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/Response.php';
+require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/QueryBuilder.php';
+require_once __DIR__ . '/../../utils/helpers.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['GET', 'POST', 'PUT', 'DELETE']);
 
 verifyRole(['admin']);
 
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
@@ -63,30 +65,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     
     try {
-        $updates = [];
-        $params = [];
+        $updated = QueryBuilder::buildUpdate(
+            $db, 'especialidades', $data,
+            ['nombre', 'descripcion', 'activa'],
+            'id', $data['id']
+        );
         
-        $allowedFields = ['nombre', 'descripcion', 'activa'];
-        foreach ($allowedFields as $field) {
-            if (isset($data[$field])) {
-                $updates[] = "$field = :$field";
-                $params[":$field"] = $data[$field];
-            }
-        }
-        
-        if (empty($updates)) {
+        if (!$updated) {
             Response::badRequest('No se proporcionaron campos para actualizar');
         }
-        
-        $query = "UPDATE especialidades SET " . implode(', ', $updates) . " WHERE id = :id";
-        $stmt = $db->prepare($query);
-        
-        foreach ($params as $key => $value) {
-            $stmt->bindParam($key, $value);
-        }
-        $stmt->bindParam(':id', $data['id']);
-        
-        $stmt->execute();
         
         Response::success('Especialidad actualizada exitosamente');
         
@@ -102,12 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     
     try {
-        // Desactivar en lugar de eliminar
-        $query = "UPDATE especialidades SET activa = 0 WHERE id = :id";
-        $stmt = $db->prepare($query);
-        $stmt->bindParam(':id', $especialidadId);
-        $stmt->execute();
-        
+        QueryBuilder::softDelete($db, 'especialidades', 'activa', 'id', $especialidadId);
         Response::success('Especialidad desactivada exitosamente');
         
     } catch (PDOException $e) {
