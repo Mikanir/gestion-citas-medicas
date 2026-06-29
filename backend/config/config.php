@@ -7,20 +7,20 @@ define('APP_NAME', 'Sistema de Gestión de Citas Médicas');
 define('APP_VERSION', '1.0.0');
 define('API_VERSION', 'v1');
 
-// Configuración de base de datos
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'citas_medicas');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+// Configuración de base de datos (leer de variables de entorno con fallback local)
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_NAME', getenv('DB_NAME') ?: 'citas_medicas');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
-// Configuración de seguridad
-define('JWT_SECRET', 'tu_clave_secreta_super_segura_cambiar_en_produccion');
+// Configuración de seguridad (JWT_SECRET DEBE definirse en variables de entorno en producción)
+define('JWT_SECRET', getenv('JWT_SECRET') ?: 'fallback_dev_only_change_in_production_' . md5(__DIR__));
 define('JWT_ALGORITHM', 'HS256');
-define('JWT_EXPIRATION', 86400); // 24 horas en segundos
+define('JWT_EXPIRATION', 3600); // 1 hora en segundos
 
-// Configuración de CORS
-define('ALLOWED_ORIGINS', '*'); // En producción, especificar los dominios permitidos
+// Configuración de CORS (definir dominios permitidos en la variable de entorno ALLOWED_ORIGINS)
+define('ALLOWED_ORIGINS', getenv('ALLOWED_ORIGINS') ?: 'http://localhost');
 define('ALLOWED_METHODS', 'GET, POST, PUT, DELETE, OPTIONS');
 define('ALLOWED_HEADERS', 'Content-Type, Authorization');
 
@@ -30,9 +30,9 @@ date_default_timezone_set('America/Lima');
 // Configuración de respuesta JSON
 header('Content-Type: application/json; charset=utf-8');
 
-// Manejo de errores
+// Manejo de errores - nunca exponer errores al cliente
 error_reporting(E_ALL);
-ini_set('display_errors', 0); // En producción, cambiar a 0
+ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/../logs/error.log');
 

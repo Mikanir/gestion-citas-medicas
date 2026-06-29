@@ -3,11 +3,6 @@
 // Sistema de Gestión de Citas Médicas
 
 class Database {
-    private $host = 'localhost';
-    private $db_name = 'citas_medicas';
-    private $username = 'root';
-    private $password = '';
-    private $charset = 'utf8mb4';
     public $conn;
 
     // Obtener conexión a la base de datos
@@ -15,16 +10,17 @@ class Database {
         $this->conn = null;
 
         try {
-            $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=" . $this->charset;
+            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
             $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ];
             
-            $this->conn = new PDO($dsn, $this->username, $this->password, $options);
+            $this->conn = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch(PDOException $e) {
-            throw new PDOException("Error de conexión a la base de datos: " . $e->getMessage());
+            error_log("Error de conexión a la base de datos: " . $e->getMessage());
+            throw new PDOException("Error de conexión a la base de datos");
         }
 
         return $this->conn;

@@ -51,40 +51,60 @@ function getUserRole() {
     return $payload['rol'] ?? null;
 }
 
-// Función simple de verificación JWT (para producción usar una librería como firebase/php-jwt)
+// Función de verificación JWT con validación de firma
 function verifyJWT($token) {
-    // Decodificar token (implementación básica)
     $parts = explode('.', $token);
     
     if (count($parts) !== 3) {
         throw new Exception('Token inválido');
     }
     
-    $payload = json_decode(base64_decode($parts[1]), true);
+    list($header, $payload, $signatureProvided) = $parts;
     
-    if (!$payload) {
+    // Verify signature
+    $expectedSignature = base64UrlEncode(
+        hash_hmac('sha256', "$header.$payload", JWT_SECRET, true)
+    );
+    
+    if (!hash_equals($expectedSignature, $signatureProvided)) {
+        throw new Exception('Firma de token inválida');
+    }
+    
+    $payloadData = json_decode(base64UrlDecode($payload), true);
+    
+    if (!$payloadData) {
         throw new Exception('Token inválido');
     }
     
     // Verificar expiración
-    if (isset($payload['exp']) && $payload['exp'] < time()) {
+    if (isset($payloadData['exp']) && $payloadData['exp'] < time()) {
         throw new Exception('Token expirado');
     }
     
-    return $payload;
+    return $payloadData;
 }
 
-// Función para generar JWT (implementación básica)
+// Base64 URL-safe encoding/decoding
+function base64UrlEncode($data) {
+    return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+function base64UrlDecode($data) {
+    return base64_decode(strtr($data, '-_', '+/'));
+}
+
+// Función para generar JWT con firma HMAC-SHA256
 function generateJWT($userId, $rol) {
-    $header = base64_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
-    $payload = base64_encode(json_encode([
+    $header = base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+    $payload = base64UrlEncode(json_encode([
         'user_id' => $userId,
         'rol' => $rol,
         'iat' => time(),
         'exp' => time() + JWT_EXPIRATION
     ]));
-    $signature = hash_hmac('sha256', "$header.$payload", JWT_SECRET, true);
-    $signature = base64_encode($signature);
+    $signature = base64UrlEncode(
+        hash_hmac('sha256', "$header.$payload", JWT_SECRET, true)
+    );
     
     return "$header.$payload.$signature";
 }

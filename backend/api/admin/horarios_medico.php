@@ -47,7 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Horarios obtenidos exitosamente', $horarios);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin horarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -83,7 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::created('Horario asignado exitosamente', ['id' => $horarioId]);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin horarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -123,7 +125,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Horario actualizado exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin horarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
@@ -143,7 +146,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Horario desactivado exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Admin horarios error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
 }
 ?>

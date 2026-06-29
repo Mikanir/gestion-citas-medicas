@@ -59,6 +59,7 @@ try {
     ]);
     
 } catch (PDOException $e) {
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Reporte citas_medico error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

@@ -115,7 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Citas obtenidas exitosamente', $citas);
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Citas error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -207,7 +208,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
     } catch (PDOException $e) {
         $db->rollBack();
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Citas error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -363,7 +365,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
     } catch (PDOException $e) {
         $db->rollBack();
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Citas error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
     
 } elseif ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
@@ -407,7 +410,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         Response::success('Cita cancelada exitosamente');
         
     } catch (PDOException $e) {
-        Response::error('Error en el servidor: ' . $e->getMessage());
+        error_log('Citas error: ' . $e->getMessage());
+        Response::error('Error en el servidor');
     }
 }
 ?>

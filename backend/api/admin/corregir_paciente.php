@@ -98,6 +98,7 @@ try {
     
 } catch (PDOException $e) {
     $db->rollBack();
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Admin corregir_paciente error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

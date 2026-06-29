@@ -100,8 +100,10 @@ try {
     Response::success('Horarios disponibles obtenidos exitosamente', $horariosDisponibles);
     
 } catch (PDOException $e) {
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Horarios disponibles error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 } catch (Exception $e) {
-    Response::error('Error: ' . $e->getMessage());
+    error_log('Horarios disponibles error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

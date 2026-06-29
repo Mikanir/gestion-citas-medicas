@@ -29,12 +29,13 @@ try {
     $perfil = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$perfil) {
-        Response::notFound('Perfil no encontrado para usuario ID: ' . $userId);
+        Response::notFound('Perfil no encontrado');
     }
     
     Response::success('Perfil obtenido exitosamente', $perfil);
     
 } catch (PDOException $e) {
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Medico perfil error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>

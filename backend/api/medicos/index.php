@@ -76,6 +76,7 @@ try {
     Response::success('Médicos obtenidos exitosamente', $medicos);
     
 } catch (PDOException $e) {
-    Response::error('Error en el servidor: ' . $e->getMessage());
+    error_log('Medicos error: ' . $e->getMessage());
+    Response::error('Error en el servidor');
 }
 ?>
