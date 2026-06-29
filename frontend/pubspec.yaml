@@ -1,0 +1,50 @@
+name: citas_medicas
+description: Sistema de Gestión de Citas Médicas - Aplicación móvil para pacientes y web para personal
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # HTTP para llamadas a la API
+  http: ^1.1.0
+  
+  # Gestión de estado
+  provider: ^6.1.1
+  
+  # Almacenamiento local
+  shared_preferences: ^2.2.2
+  
+  # Navegación
+  go_router: ^13.0.0
+  
+  # UI Components
+  cupertino_icons: ^1.0.6
+  
+  # Validación de formularios
+  form_field_validator: ^1.1.0
+  
+  # Fecha y hora
+  intl: ^0.18.1
+  
+  # Iconos
+  flutter_svg: ^2.0.9
+  
+  # Carga de imágenes
+  cached_network_image: ^3.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
