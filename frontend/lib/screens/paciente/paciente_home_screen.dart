@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../models/cita.dart';
-import '../auth/login_screen.dart';
+import '../../utils/ui_helpers.dart';
 import 'agendar_cita_screen.dart';
 import 'mis_citas_screen.dart';
 import 'perfil_screen.dart';
@@ -39,9 +39,7 @@ class _PacienteHomeScreenState extends State<PacienteHomeScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        showErrorSnackBar(context, e);
       }
     } finally {
       setState(() => _isLoading = false);
@@ -49,13 +47,7 @@ class _PacienteHomeScreenState extends State<PacienteHomeScreen> {
   }
 
   Future<void> _logout() async {
-    await ApiService.logout();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    }
+    await performLogout(context);
   }
 
   @override

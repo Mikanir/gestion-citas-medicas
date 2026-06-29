@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../models/especialidad.dart';
-import '../auth/login_screen.dart';
+import '../../utils/ui_helpers.dart';
 
 class EspecialidadesScreen extends StatefulWidget {
   const EspecialidadesScreen({super.key});
@@ -35,9 +35,7 @@ class _EspecialidadesScreenState extends State<EspecialidadesScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        showErrorSnackBar(context, e);
       }
     } finally {
       setState(() => _isLoading = false);
@@ -45,39 +43,18 @@ class _EspecialidadesScreenState extends State<EspecialidadesScreen> {
   }
 
   Future<void> _toggleActivo(int especialidadId, bool activo) async {
-    try {
-      final response = await ApiService.put('/admin/especialidades', {
-        'id': especialidadId,
-        'activa': activo ? 1 : 0,
-      });
-      
-      final data = ApiService.handleResponse(response);
-      
-      if (data['status'] == 200) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Estado actualizado')),
-          );
-          _loadEspecialidades();
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
-      }
-    }
+    await toggleActiveStatus(
+      context: context,
+      endpoint: '/admin/especialidades',
+      id: especialidadId,
+      activo: activo,
+      fieldName: 'activa',
+      onSuccess: _loadEspecialidades,
+    );
   }
 
   Future<void> _logout() async {
-    await ApiService.logout();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    }
+    await performLogout(context);
   }
 
   @override

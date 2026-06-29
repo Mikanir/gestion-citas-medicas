@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../models/cita.dart';
-import '../auth/login_screen.dart';
+import '../../utils/ui_helpers.dart';
 
 class MedicoHomeScreen extends StatefulWidget {
   const MedicoHomeScreen({super.key});
@@ -51,9 +51,7 @@ class _MedicoHomeScreenState extends State<MedicoHomeScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        showErrorSnackBar(context, e);
       }
     } finally {
       setState(() => _isLoading = false);
@@ -85,29 +83,19 @@ class _MedicoHomeScreenState extends State<MedicoHomeScreen> {
       
       if (data['status'] == 200) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Estado actualizado a $nuevoEstado')),
-          );
+          showSuccessSnackBar(context, 'Estado actualizado a $nuevoEstado');
           _loadCitas();
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        showErrorSnackBar(context, e);
       }
     }
   }
 
   Future<void> _logout() async {
-    await ApiService.logout();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    }
+    await performLogout(context);
   }
 
   @override

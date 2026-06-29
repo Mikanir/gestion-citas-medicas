@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
-import '../auth/login_screen.dart';
+import '../../utils/ui_helpers.dart';
 
 class MedicoPerfilScreen extends StatefulWidget {
   const MedicoPerfilScreen({super.key});
@@ -30,9 +30,7 @@ class _MedicoPerfilScreenState extends State<MedicoPerfilScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        showErrorSnackBar(context, e);
       }
     } finally {
       setState(() => _isLoading = false);
@@ -40,13 +38,7 @@ class _MedicoPerfilScreenState extends State<MedicoPerfilScreen> {
   }
 
   Future<void> _logout() async {
-    await ApiService.logout();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    }
+    await performLogout(context);
   }
 
   @override
