@@ -99,9 +99,7 @@ try {
     
     Response::success('Horarios disponibles obtenidos exitosamente', $horariosDisponibles);
     
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Response::error('Error en el servidor: ' . $e->getMessage());
-} catch (Exception $e) {
-    Response::error('Error: ' . $e->getMessage());
 }
 ?>

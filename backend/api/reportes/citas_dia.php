@@ -42,7 +42,7 @@ try {
     $stmt = $db->prepare($query);
     
     foreach ($params as $key => $value) {
-        $stmt->bindParam($key, $value);
+        $stmt->bindValue($key, $value);
     }
     
     $stmt->execute();
@@ -70,7 +70,7 @@ try {
         'citas' => $citas
     ]);
     
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>

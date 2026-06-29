@@ -58,7 +58,7 @@ try {
     
     Response::success('Agenda obtenida exitosamente', $citas);
     
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>

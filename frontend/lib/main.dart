@@ -76,45 +76,54 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _checkAuthStatus() async {
     await Future.delayed(const Duration(seconds: 2));
     
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token');
-    final userRole = prefs.getString('user_role');
-    
-    if (mounted) {
-      if (token != null && userRole != null) {
-        // Navegar según el rol
-        switch (userRole) {
-          case 'paciente':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const PacienteHomeScreen()),
-            );
-            break;
-          case 'secretaria':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const SecretariaHomeScreen()),
-            );
-            break;
-          case 'medico':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const MedicoHomeScreen()),
-            );
-            break;
-          case 'admin':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-            );
-            break;
-          default:
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const LoginScreen()),
-            );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+      final userRole = prefs.getString('user_role');
+      
+      if (mounted) {
+        if (token != null && userRole != null) {
+          // Navegar según el rol
+          switch (userRole) {
+            case 'paciente':
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const PacienteHomeScreen()),
+              );
+              break;
+            case 'secretaria':
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const SecretariaHomeScreen()),
+              );
+              break;
+            case 'medico':
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const MedicoHomeScreen()),
+              );
+              break;
+            case 'admin':
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+              );
+              break;
+            default:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
+          }
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const LoginScreen()),
+          );
         }
-      } else {
+      }
+    } catch (_) {
+      if (mounted) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const LoginScreen()),

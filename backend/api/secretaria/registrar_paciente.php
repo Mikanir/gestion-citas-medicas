@@ -9,17 +9,9 @@ require_once __DIR__ . '/../../middleware/auth.php';
 
 validateMethod(['POST']);
 
-error_log("Iniciando registro de paciente por secretaria");
-
-try {
-    verifyRole(['secretaria', 'admin']);
-} catch (Exception $e) {
-    error_log("Error en verifyRole: " . $e->getMessage());
-    sendResponse(403, 'No tienes permisos para acceder a este recurso');
-}
+verifyRole(['secretaria', 'admin']);
 
 $data = getRequestData();
-error_log("Datos recibidos: " . json_encode($data));
 
 // Validar campos requeridos
 $requiredFields = ['dni', 'nombres', 'apellidos', 'fecha_nacimiento', 'sexo'];
@@ -126,8 +118,10 @@ try {
         'mensaje' => 'El paciente debe crear su cuenta en la app móvil usando sus datos'
     ]);
     
-} catch (PDOException $e) {
-    $db->rollBack();
+} catch (Throwable $e) {
+    if (isset($db) && $db && $db->inTransaction()) {
+        $db->rollBack();
+    }
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>

@@ -27,7 +27,10 @@ if ($rol === 'paciente') {
     $stmt->bindParam(':usuario_id', $usuarioId);
     $stmt->execute();
     $paciente = $stmt->fetch(PDO::FETCH_ASSOC);
-    $pacienteId = $paciente['id'] ?? null;
+    if (!$paciente) {
+        Response::notFound('Perfil de paciente no encontrado para el usuario autenticado');
+    }
+    $pacienteId = $paciente['id'];
 }
 
 // Obtener ID del médico si el rol es médico
@@ -38,7 +41,10 @@ if ($rol === 'medico') {
     $stmt->bindParam(':usuario_id', $usuarioId);
     $stmt->execute();
     $medico = $stmt->fetch(PDO::FETCH_ASSOC);
-    $medicoId = $medico['id'] ?? null;
+    if (!$medico) {
+        Response::notFound('Perfil de médico no encontrado para el usuario autenticado');
+    }
+    $medicoId = $medico['id'];
 }
 
 // Obtener ID del establecimiento de la secretaria
@@ -49,7 +55,10 @@ if ($rol === 'secretaria') {
     $stmt->bindParam(':usuario_id', $usuarioId);
     $stmt->execute();
     $secretaria = $stmt->fetch(PDO::FETCH_ASSOC);
-    $establecimientoIdSecretaria = $secretaria['establecimiento_id'] ?? null;
+    if (!$secretaria) {
+        Response::notFound('Perfil de secretaria no encontrado para el usuario autenticado');
+    }
+    $establecimientoIdSecretaria = $secretaria['establecimiento_id'];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -106,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $db->prepare($query);
         
         foreach ($params as $key => $value) {
-            $stmt->bindParam($key, $value);
+            $stmt->bindValue($key, $value);
         }
         
         $stmt->execute();
@@ -114,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Citas obtenidas exitosamente', $citas);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -205,8 +214,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::created('Cita agendada exitosamente', ['id' => $citaId]);
         
-    } catch (PDOException $e) {
-        $db->rollBack();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -308,9 +319,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             // RF20: Cancelar cita
             // RF21: Confirmar llegada del paciente
             if (isset($data['estado'])) {
-                if (in_array($data['estado'], ['programada', 'confirmada', 'cancelada'])) {
+                $estadosPermitidos = ['programada', 'confirmada', 'cancelada'];
+                if (in_array($data['estado'], $estadosPermitidos)) {
                     $updates[] = "estado = :estado";
                     $params[':estado'] = $data['estado'];
+                } else {
+                    Response::badRequest('Estado inválido. Estados permitidos: ' . implode(', ', $estadosPermitidos));
                 }
             }
             
@@ -331,9 +345,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         } elseif ($rol === 'medico') {
             // RF24: Actualizar estado de cita
             if (isset($data['estado'])) {
-                if (in_array($data['estado'], ['atendida', 'no_asistio', 'cancelada'])) {
+                $estadosPermitidos = ['atendida', 'no_asistio', 'cancelada'];
+                if (in_array($data['estado'], $estadosPermitidos)) {
                     $updates[] = "estado = :estado";
                     $params[':estado'] = $data['estado'];
+                } else {
+                    Response::badRequest('Estado inválido. Estados permitidos: ' . implode(', ', $estadosPermitidos));
                 }
             }
             
@@ -351,7 +368,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $db->prepare($query);
         
         foreach ($params as $key => $value) {
-            $stmt->bindParam($key, $value);
+            $stmt->bindValue($key, $value);
         }
         $stmt->bindParam(':id', $data['id']);
         
@@ -361,8 +378,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Cita actualizada exitosamente');
         
-    } catch (PDOException $e) {
-        $db->rollBack();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -406,7 +425,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Cita cancelada exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
 }

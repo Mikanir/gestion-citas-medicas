@@ -40,7 +40,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          SnackBar(content: Text(ApiService.cleanErrorMessage(e))),
         );
       }
     } finally {
@@ -68,7 +68,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          SnackBar(content: Text(ApiService.cleanErrorMessage(e))),
         );
       }
     }

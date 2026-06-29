@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Especialidades obtenidas exitosamente', $especialidades);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::created('Especialidad registrada exitosamente', ['id' => $especialidadId]);
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $db->prepare($query);
         
         foreach ($params as $key => $value) {
-            $stmt->bindParam($key, $value);
+            $stmt->bindValue($key, $value);
         }
         $stmt->bindParam(':id', $data['id']);
         
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Especialidad actualizada exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
     
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         
         Response::success('Especialidad desactivada exitosamente');
         
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
         Response::error('Error en el servidor: ' . $e->getMessage());
     }
 }

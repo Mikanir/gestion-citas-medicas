@@ -14,9 +14,10 @@ class ApiService {
     
     if (requireAuth) {
       final token = await _getToken();
-      if (token != null) {
-        headers['Authorization'] = 'Bearer $token';
+      if (token == null) {
+        throw Exception('Sesión no iniciada. Por favor inicie sesión nuevamente.');
       }
+      headers['Authorization'] = 'Bearer $token';
     }
     
     return headers;
@@ -95,12 +96,31 @@ class ApiService {
     if (response.body.isEmpty) {
       throw Exception('El servidor no devolvió respuesta (código ${response.statusCode}). Verifica la conexión y el servidor.');
     }
-    final body = jsonDecode(response.body);
+
+    final dynamic body;
+    try {
+      body = jsonDecode(response.body);
+    } on FormatException {
+      throw Exception('Respuesta inválida del servidor (código ${response.statusCode}). Se esperaba JSON.');
+    }
+
+    if (body is! Map<String, dynamic>) {
+      throw Exception('Respuesta inesperada del servidor (código ${response.statusCode}).');
+    }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return body;
     } else {
       throw Exception(body['message'] ?? 'Error en la solicitud');
     }
+  }
+
+  // Limpiar mensaje de excepción para mostrar al usuario
+  static String cleanErrorMessage(Object error) {
+    final message = error.toString();
+    if (message.startsWith('Exception: ')) {
+      return message.substring(11);
+    }
+    return message;
   }
 }

@@ -96,8 +96,10 @@ try {
     
     Response::success('Datos del paciente corregidos exitosamente');
     
-} catch (PDOException $e) {
-    $db->rollBack();
+} catch (Throwable $e) {
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
     Response::error('Error en el servidor: ' . $e->getMessage());
 }
 ?>
